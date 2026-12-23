@@ -1,36 +1,44 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# aTickets
 
-## Getting Started
+Notes de frais pour un déclarant et ses gestionnaires (employeur), en Belgique.
+Application web installable : le déclarant scanne sur téléphone ou gère sur ordinateur ; le gestionnaire valide et rembourse.
 
-First, run the development server:
+- Pas d'abonnement, pas de statistiques ni de suivi. Seule permission demandée : l'appareil photo.
+- Connexion par e-mail et mot de passe (compte créé une fois, adresse confirmée par e-mail). Lien e-mail en secours pour un mot de passe oublié ; mot de passe et déconnexion dans « Mon compte » (`/compte`).
+- Seules les adresses autorisées peuvent créer un compte. Déclarant : adresses de `EMAILS_AUTORISES`. Gestionnaires : adresses invitées dans Réglages.
+- Supabase : laisser *Authentication > Sign In / Providers > Email* activé avec *Confirm email* coché (empêche de réserver l'adresse d'un gestionnaire invité avant lui).
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Rôles
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+| | Déclarant | Gestionnaire |
+|---|---|---|
+| Espace | `/` (Tickets, Projets, Scanner, Notes, Réglages) | `/gestion` |
+| Voit | tous ses tickets, projets, notes | uniquement les notes qui lui sont **soumises** |
+| Fait | scanne, classe (Projet › Poste › Détail), regroupe en note, soumet | accepte / refuse chaque ticket (motif), valide, renvoie pour correction, marque remboursée |
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Employeurs (profils)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Le déclarant peut travailler pour plusieurs employeurs. Chaque employeur est un profil avec ses propres tickets, projets,
+notes de frais et gestionnaires ; le catalogue Poste › Détail est commun. Le profil actif s'affiche « pour <employeur> »
+sous le nom de l'app et se change en un clic ; il est mémorisé sur l'appareil (cookie). Les employeurs se gèrent dans
+Réglages. Un ticket hors note peut être déplacé vers un autre employeur depuis sa fiche. La base refuse de mélanger les
+employeurs (projet, note, gestionnaire et tickets doivent appartenir au même).
 
-## Learn More
+Une note soumise est figée : ses tickets ne sont plus modifiables, et le gestionnaire ne modifie jamais un montant.
+Ces règles sont appliquées dans la base (RLS, déclencheurs, fonctions `soumettre_note`, `decider_ticket`…), pas seulement à l'écran.
+Chaque action est inscrite dans l'historique de la note.
 
-To learn more about Next.js, take a look at the following resources:
+## Mise en place
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. **Supabase** : exécuter dans l'ordre, dans *SQL Editor* :
+   [`supabase/001_schema.sql`](supabase/001_schema.sql) puis [`supabase/002_notes_de_frais.sql`](supabase/002_notes_de_frais.sql).
+   *Authentication > URL Configuration* : *Site URL* = l'adresse du site, *Redirect URLs* += `https://<domaine>/auth/callback`.
+2. **Variables** : copier `.env.example` en `.env.local` et remplir (clés Supabase, clé Anthropic, e-mail du déclarant, plafond mensuel).
+3. **Local** : `npm install`, puis `npm run dev`.
+4. **Vercel** : importer le dossier `app/`, renseigner les mêmes variables, déployer.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Lecture des tickets
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+`src/lib/lecture-ticket.ts` envoie la photo à Claude (`claude-opus-5-6`) avec le catalogue Poste › Détail ;
+il renvoie commerçant, date, total, TVA par taux (21/12/6/0 %), paiement, détail du catalogue le plus proche et articles.
+Plafond mensuel : `LECTURES_IA_MAX_PAR_MOIS` (au-delà, saisie manuelle).

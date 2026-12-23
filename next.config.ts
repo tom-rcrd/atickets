@@ -1,9 +1,27 @@
 import type { NextConfig } from "next";
 
+// Seules les permissions utiles sont accordées : l'appareil photo, sur ce site uniquement.
+const permissions = [
+  "camera=(self)",
+  "microphone=()",
+  "geolocation=()",
+  "payment=()",
+  "usb=()",
+  "bluetooth=()",
+  "serial=()",
+  "hid=()",
+  "midi=()",
+  "accelerometer=()",
+  "gyroscope=()",
+  "magnetometer=()",
+  "display-capture=()",
+  "browsing-topics=()",
+].join(", ");
+
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  poweredByHeader: false,
+  // Test depuis le téléphone sur le même Wi-Fi (développement uniquement).
+  allowedDevOrigins: ["192.168.129.5"],
   turbopack: {
     rules: {
       "*.css": {
@@ -11,6 +29,21 @@ const nextConfig: NextConfig = {
         as: "*.css",
       },
     },
+  },
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "Permissions-Policy", value: permissions },
+          // Aucune adresse (donc aucun lien client) n'est transmise aux autres sites.
+          { key: "Referrer-Policy", value: "same-origin" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
+        ],
+      },
+    ];
   },
 };
 

@@ -1,26 +1,303 @@
 @import "tailwindcss";
 
+/*
+ * aTickets — repris de la direction éditoriale d'aBoard.
+ * Papier gris, encre noire, Inter partout. Pas d'arrondis ni d'ombres : seules les pastilles restent rondes.
+ * La couleur sert de bande pleine ou de petite marque, jamais de dégradé ni de halo.
+ * Chaque page a sa couleur : --violet / --violet-encre prennent le couple de la page (voir couleurs.ts).
+ */
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --violet: 264 50% 74%;
+  --violet-encre: 264 45% 45%;
+
+  /* Couleurs de page (bande / encre pour petit texte) */
+  --lavande: 264 50% 74%;
+  --lavande-encre: 264 45% 45%;
+  --rose: 337 100% 68%;
+  --rose-encre: 337 75% 38%;
+  --azur: 218 93% 67%;
+  --azur-encre: 218 70% 40%;
+  --aqua: 190 60% 66%;
+  --aqua-encre: 192 80% 27%;
+  --orchidee: 300 75% 78%;
+  --orchidee-encre: 300 50% 32%;
+  --soleil: 50 100% 58%;
+  --soleil-encre: 42 90% 27%;
+  --citron: 82 70% 60%;
+  --citron-encre: 90 70% 26%;
+  --fougere: 140 75% 62%;
+  --fougere-encre: 145 75% 24%;
+  --mandarine: 28 100% 62%;
+  --mandarine-encre: 24 90% 32%;
+  --peche: 20 85% 76%;
+  --peche-encre: 18 70% 36%;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-sans);
+  --font-mono: var(--font-sans);
+
+  /* Papier & encre */
+  --color-papier: hsl(60 5% 96%); /* #F5F5F3, fond des pages */
+  --color-surface: hsl(60 4% 91%); /* #E9E9E6, boîtes remplies, champs */
+  --color-panneau: hsl(60 9% 98%); /* #FBFBFA, boîtes posées sur le gris */
+  --color-encre: hsl(0 0% 8%); /* #141414 */
+  --color-muet: hsl(60 2% 34%); /* #5A5A57, 5.4:1 sur papier */
+
+  /* Bandes */
+  --color-signal: hsl(12 100% 55%); /* #FF4A1C : erreurs, champs requis */
+  --color-signal-encre: hsl(12 85% 38%);
+  --color-violet: hsl(var(--violet));
+  --color-violet-encre: hsl(var(--violet-encre));
+  --color-azur: hsl(var(--azur));
+  --color-soleil: hsl(var(--soleil));
+  --color-fougere: hsl(var(--fougere));
+  --color-orchidee: hsl(var(--orchidee));
+  --color-vert-encre: hsl(var(--fougere-encre));
+  --color-orange-encre: hsl(var(--mandarine-encre));
+
+  /* Pastilles d'état */
+  --color-etat-ok: hsl(142 72% 42%);
+  --color-etat-alerte: hsl(32 98% 52%);
+  --color-etat-ko: hsl(3 85% 52%);
+
+  /* Bandes plates à angles droits, sans ombres ; seules les pastilles restent rondes. */
+  --radius-xs: 0;
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+  --radius-2xl: 0;
+  --radius-3xl: 0;
+  --shadow-2xs: none;
+  --shadow-xs: none;
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: none;
+  --shadow-xl: none;
+  --shadow-2xl: none;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  /* Inter telle que dessinée, sur tout : contrôles, placeholders, pseudo-éléments. */
+  html {
+    font-family: var(--font-sans);
+    font-feature-settings: normal;
+    -webkit-tap-highlight-color: transparent;
+  }
+  *,
+  ::before,
+  ::after,
+  ::placeholder,
+  ::marker {
+    font-family: inherit;
+    font-feature-settings: inherit;
+    border-color: var(--color-surface);
+  }
+  body {
+    background: var(--color-papier);
+    color: var(--color-encre);
+  }
+  /* Le texte sélectionné prend la couleur de la page ouverte. */
+  ::selection {
+    background-color: hsl(var(--violet));
+    color: var(--color-encre);
+  }
+  input[type="checkbox"],
+  input[type="radio"] {
+    accent-color: var(--color-encre);
+  }
+  summary {
+    cursor: pointer;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/*
+ * Survol d'aBoard : l'élément s'incline et une bande de la couleur de la page apparaît derrière lui,
+ * dans sa propre forme (coins irréguliers, fixée par élément par shapeFor() dans src/lib/forme.ts).
+ * La bande est un ::before toujours découpé à sa forme, seule sa couleur change. --rest est sa couleur
+ * au repos. Survol, focus clavier, saisie et élément actif ont exactement le même aspect.
+ */
+@layer utilities {
+  :is(.shape-hover, .bouton, .bouton-secondaire, .bouton-danger, .ligne) {
+    position: relative;
+    isolation: isolate;
+    transition: transform 200ms;
+  }
+  :is(.shape-hover, .bouton, .bouton-secondaire, .bouton-danger, .ligne):not(:disabled):hover,
+  :is(.shape-hover, .bouton, .bouton-secondaire, .bouton-danger, .ligne):focus-visible,
+  :is(.shape-hover, .bouton, .bouton-secondaire, .bouton-danger, .ligne):has(input:focus),
+  :is(.shape-hover, .bouton, .bouton-secondaire, .bouton-danger, .ligne):has(select:focus),
+  :is(.shape-hover, .bouton, .bouton-secondaire, .bouton-danger, .ligne):has(textarea:focus),
+  :is(.shape-hover, .bouton, .bouton-secondaire, .bouton-danger, .ligne)[data-active="true"],
+  :is(.shape-hover, .bouton, .bouton-secondaire, .bouton-danger, .ligne)[open] > summary {
+    transform: rotate(var(--tilt, 0deg));
+  }
+  :is(.shape-hover, .bouton, .bouton-secondaire, .bouton-danger, .ligne)::before {
+    content: "";
+    position: absolute;
+    inset: var(--band-inset, 4px 6px);
+    z-index: -1;
+    background-color: var(--rest, transparent);
+    clip-path: var(--shape, none);
+    transition: background-color 200ms;
+  }
+  :is(.shape-hover, .bouton, .bouton-secondaire, .bouton-danger, .ligne):not(:disabled):hover::before,
+  :is(.shape-hover, .bouton, .bouton-secondaire, .bouton-danger, .ligne):focus-visible::before,
+  :is(.shape-hover, .bouton, .bouton-secondaire, .bouton-danger, .ligne):has(input:focus)::before,
+  :is(.shape-hover, .bouton, .bouton-secondaire, .bouton-danger, .ligne):has(select:focus)::before,
+  :is(.shape-hover, .bouton, .bouton-secondaire, .bouton-danger, .ligne):has(textarea:focus)::before,
+  :is(.shape-hover, .bouton, .bouton-secondaire, .bouton-danger, .ligne)[data-active="true"]::before {
+    background-color: hsl(var(--violet));
+  }
+  :is(.shape-hover, .bouton, .bouton-secondaire, .bouton-danger, .ligne):focus-visible {
+    outline: none;
+  }
+
+  /* La même inclinaison sans bande, pour les petits textes qui passent en couleur à la place. */
+  :is(.tilt-hover, .action, .action-danger) {
+    display: inline-block;
+    transition: transform 200ms, color 200ms;
+  }
+  :is(.tilt-hover, .action, .action-danger):hover,
+  :is(.tilt-hover, .action, .action-danger):focus-visible {
+    transform: rotate(var(--tilt, 0deg));
+    color: hsl(var(--violet-encre));
+    outline: none;
+  }
+}
+
+@layer components {
+  /* Champ = bande grise aux coins irréguliers ; violette (couleur de page) et inclinée pendant la saisie. */
+  .champ {
+    display: block;
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0.5rem 1rem;
+    border: 0;
+    background: var(--color-surface);
+    color: var(--color-encre);
+    font-size: 1rem;
+    outline: none;
+    clip-path: var(--shape, none);
+    transition: transform 200ms, background-color 200ms;
+  }
+  @media (min-width: 48rem) {
+    .champ {
+      font-size: 0.875rem;
+    }
+  }
+  .champ::placeholder {
+    color: var(--color-muet);
+  }
+  .champ:hover:not(:disabled),
+  .champ:focus {
+    transform: rotate(calc(var(--tilt, 0deg) * 0.25));
+  }
+  .champ:focus {
+    background: hsl(var(--violet));
+  }
+  .champ:disabled {
+    opacity: 0.5;
+  }
+
+  /* Bouton principal : bande d'encre, qui devient la couleur de la page au survol. */
+  .bouton,
+  .bouton-secondaire {
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 px-5 py-2 text-sm font-medium whitespace-nowrap disabled:pointer-events-none disabled:opacity-50;
+    --band-inset: 0px;
+  }
+  .bouton {
+    --rest: var(--color-encre);
+    color: var(--color-papier);
+  }
+  .bouton:not(:disabled):hover,
+  .bouton:focus-visible {
+    color: var(--color-encre);
+  }
+  .bouton-secondaire {
+    --rest: var(--color-surface);
+    color: var(--color-encre);
+  }
+  /* Action dangereuse : garde sa couleur au survol, le violet se lirait comme une action sûre. */
+  .bouton-danger {
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center px-5 py-2 text-sm font-medium;
+    --band-inset: 0px;
+    --rest: var(--color-signal);
+    color: var(--color-encre);
+  }
+  .bouton-danger:not(:disabled):hover::before,
+  .bouton-danger:focus-visible::before {
+    background-color: var(--color-signal);
+  }
+
+  /* Lien d'action souligné, petit : passe à l'encre de la page au survol. */
+  .action {
+    @apply cursor-pointer text-sm underline decoration-current/40 underline-offset-4;
+  }
+  .action-danger {
+    @apply cursor-pointer text-sm text-signal-encre underline decoration-current/40 underline-offset-4;
+  }
+  .action-danger:hover,
+  .action-danger:focus-visible {
+    color: var(--color-signal-encre);
+    text-decoration-color: currentColor;
+  }
+
+  /* Contenu de toute page : pleine largeur du cadre papier (qui porte les marges), même espacement vertical partout. */
+  .page {
+    @apply flex w-full min-w-0 flex-col gap-6;
+  }
+
+  /* Boîte posée sur le papier. */
+  .carte {
+    background: var(--color-panneau);
+  }
+  /* Ligne de liste cliquable : bande de la couleur de page au survol. */
+  .ligne {
+    --band-inset: 0px;
+  }
+
+  .etiquette {
+    @apply text-sm text-muet;
+  }
+
+  /* Titres éditoriaux d'aBoard : grands, serrés, en graisse moyenne. */
+  .titre-page {
+    @apply -mt-[0.11em] text-5xl leading-[0.95] font-medium tracking-[-0.04em] md:text-7xl;
+    overflow-wrap: anywhere;
+  }
+  .titre-section {
+    @apply text-xl font-medium tracking-tight;
+  }
+
+  /* Bande de message pleine largeur (erreur en signal, confirmation en couleur de page). */
+  .bande {
+    @apply px-4 py-3 text-sm text-encre;
+  }
+}
+
+/* Ouverture d'une liste déroulante : fondu et léger zoom, comme les listes d'aBoard. */
+.liste-apparait {
+  animation: liste-apparait 150ms ease-out;
+  transform-origin: top left;
+}
+@keyframes liste-apparait {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .liste-apparait {
+    animation: none;
+  }
+}
+
+@media print {
+  body {
+    background: white;
+  }
 }
