@@ -105,10 +105,10 @@ export default async function PageNote({ params, searchParams }: PageProps<"/not
           {employeur && <p className="text-muet">pour {employeur.nom}</p>}
         </div>
         <div className="flex gap-2 text-sm">
-          <Link href={`/imprimer/${id}`} className="bouton-secondaire py-1.5">
+          <Link href={`/imprimer/${id}`} className="bouton-secondaire">
             PDF / imprimer
           </Link>
-          <a href={`/export/${id}`} className="bouton-secondaire py-1.5">
+          <a href={`/export/${id}`} className="bouton-secondaire">
             CSV
           </a>
         </div>

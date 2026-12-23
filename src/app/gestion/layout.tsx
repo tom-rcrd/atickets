@@ -7,7 +7,8 @@ export default async function LayoutGestion({ children }: LayoutProps<"/gestion"
     <Navigation
       titre="Gestion des notes de frais"
       liens={[{ href: "/gestion", label: "Notes reçues" }]}
-      extra={declarant ? { href: "/", label: "Mes tickets" } : undefined}
+      onglets={[{ href: "/gestion", label: "Notes reçues" }]}
+      secondaires={declarant ? [{ href: "/", label: "Mes tickets" }] : []}
     >
       {children}
     </Navigation>

@@ -3,7 +3,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { TramePoints } from "@/components/navigation";
 import { couleurPage } from "@/lib/forme";
-import { exigerConnecte, supabaseServeur } from "@/lib/supabase/server";
+import { seDeconnecter } from "@/app/actions-compte";
+import { exigerConnecte } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Mon compte" };
 
@@ -24,13 +25,6 @@ async function changerMotDePasse(f: FormData) {
     );
   }
   redirect("/compte?ok=1");
-}
-
-async function seDeconnecter() {
-  "use server";
-  const supabase = await supabaseServeur();
-  await supabase.auth.signOut();
-  redirect("/connexion");
 }
 
 const ERREURS: Record<string, string> = {

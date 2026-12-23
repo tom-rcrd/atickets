@@ -174,7 +174,8 @@
   .champ {
     display: block;
     width: 100%;
-    min-height: 2.75rem;
+    /* 48 px au doigt sur téléphone, 40 px sur ordinateur : même hauteur que les boutons. */
+    min-height: 3rem;
     padding: 0.5rem 1rem;
     border: 0;
     background: var(--color-surface);
@@ -186,6 +187,7 @@
   }
   @media (min-width: 48rem) {
     .champ {
+      min-height: 2.5rem;
       font-size: 0.875rem;
     }
   }
@@ -206,7 +208,7 @@
   /* Bouton principal : bande d'encre, qui devient la couleur de la page au survol. */
   .bouton,
   .bouton-secondaire {
-    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 px-5 py-2 text-sm font-medium whitespace-nowrap disabled:pointer-events-none disabled:opacity-50;
+    @apply inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 px-5 py-2 text-base font-medium whitespace-nowrap disabled:pointer-events-none disabled:opacity-50 md:min-h-10 md:px-4 md:text-sm;
     --band-inset: 0px;
   }
   .bouton {
@@ -223,7 +225,7 @@
   }
   /* Action dangereuse : garde sa couleur au survol, le violet se lirait comme une action sûre. */
   .bouton-danger {
-    @apply inline-flex min-h-11 cursor-pointer items-center justify-center px-5 py-2 text-sm font-medium;
+    @apply inline-flex min-h-12 cursor-pointer items-center justify-center px-5 py-2 text-base font-medium md:min-h-10 md:px-4 md:text-sm;
     --band-inset: 0px;
     --rest: var(--color-signal);
     color: var(--color-encre);
@@ -266,7 +268,7 @@
 
   /* Titres éditoriaux d'aBoard : grands, serrés, en graisse moyenne. */
   .titre-page {
-    @apply -mt-[0.11em] text-5xl leading-[0.95] font-medium tracking-[-0.04em] md:text-7xl;
+    @apply -mt-[0.11em] text-[2.75rem] leading-[0.95] font-medium tracking-[-0.04em] md:text-7xl;
     overflow-wrap: anywhere;
   }
   .titre-section {

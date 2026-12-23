@@ -76,11 +76,11 @@ export default async function PageNoteGestion({ params, searchParams }: PageProp
   const formulaireDecision = (t: Ticket) =>
     aTraiter ? (
       <form id={`t-${t.id}`} action={decider.bind(null, id, t.id)} className="flex flex-wrap items-center gap-2 pl-0 sm:pl-[4.75rem]">
-        <button name="decision" value="acceptee" className="bouton-secondaire min-h-9 text-sm">
+        <button name="decision" value="acceptee" className="bouton-secondaire">
           Accepter
         </button>
         <input name="motif" placeholder="Motif si refus" defaultValue={t.decision_motif ?? ""} className="champ w-auto flex-1 py-1 text-sm" />
-        <button name="decision" value="refusee" className="bouton-danger min-h-9 text-sm">
+        <button name="decision" value="refusee" className="bouton-danger">
           Refuser
         </button>
         {t.decision !== "en_attente" && (
@@ -105,10 +105,10 @@ export default async function PageNoteGestion({ params, searchParams }: PageProp
           {employeur && <p className="text-muet">pour {employeur.nom}</p>}
         </div>
         <div className="flex gap-2 text-sm">
-          <Link href={`/imprimer/${id}`} className="bouton-secondaire py-1.5">
+          <Link href={`/imprimer/${id}`} className="bouton-secondaire">
             PDF / imprimer
           </Link>
-          <a href={`/export/${id}`} className="bouton-secondaire py-1.5">
+          <a href={`/export/${id}`} className="bouton-secondaire">
             CSV
           </a>
         </div>

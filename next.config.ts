@@ -20,6 +20,8 @@ const permissions = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Pas de pastille « N » de développement : elle recouvre la barre d'onglets sur téléphone.
+  devIndicators: false,
   // Test depuis le téléphone sur le même Wi-Fi (développement uniquement).
   allowedDevOrigins: ["192.168.129.5"],
   turbopack: {

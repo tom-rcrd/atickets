@@ -46,7 +46,7 @@ export default async function PageProjet({ params }: PageProps<"/projets/[id]">)
     <div className="page">
       <form action={modifier.bind(null, id)} className="flex max-w-xl gap-2">
         <input name="nom" defaultValue={projet.nom} className="champ text-xl font-medium" aria-label="Nom du projet" />
-        <button className="bouton-secondaire shrink-0 text-sm">Renommer</button>
+        <button className="bouton-secondaire shrink-0">Renommer</button>
       </form>
       <div className="grid gap-5 lg:grid-cols-[1fr_20rem]">
         <div className="flex min-w-0 flex-col gap-3">

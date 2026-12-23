@@ -151,19 +151,23 @@ export default async function Connexion({
             </form>
           )}
 
-          <div className="flex flex-wrap gap-x-5 gap-y-2">
-            {mode !== "" && (
-              <Link href="/connexion" className="action">
-                J&apos;ai un mot de passe
+          {/* Autres choix, bien séparés : un bouton secondaire pleine largeur, puis un petit lien. */}
+          <div className="mt-2 flex flex-col gap-5 border-t border-encre/10 pt-5">
+            {mode === "creer" ? (
+              <Link href="/connexion" className="bouton-secondaire w-full">
+                J&apos;ai déjà un compte
               </Link>
-            )}
-            {mode !== "creer" && (
-              <Link href="/connexion?mode=creer" className="action">
+            ) : (
+              <Link href="/connexion?mode=creer" className="bouton-secondaire w-full">
                 Créer un compte
               </Link>
             )}
-            {mode !== "lien" && (
-              <Link href="/connexion?mode=lien" className="action">
+            {mode === "lien" ? (
+              <Link href="/connexion" className="action self-center">
+                J&apos;ai un mot de passe
+              </Link>
+            ) : (
+              <Link href="/connexion?mode=lien" className="action self-center">
                 Mot de passe oublié
               </Link>
             )}
